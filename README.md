@@ -100,6 +100,28 @@ explorer 即可。
 | 你按了停止（aborted） | ❌ | `notifyAborted: true` 可打开 |
 | 子代理（subagent）轮次 | ❌ | 只提醒主会话，避免刷屏 |
 
+## 任务栏徽标
+
+除了右下角的气泡，DSH 在任务栏上的按钮还会出现一个红色的未读数字：
+
+<img src="docs/taskbar-badge.png" alt="任务栏徽标" width="430">
+
+- 每条通知 +1，超过 9 显示 `9+`
+- 你回到 DSH（开始新一轮）时自动清零
+- 点通知本身也会清掉
+- 窗口在前台时不计数，避免"自己盯着看还算未读"
+
+实现上没让 DSH 改一行代码：Windows 的 `ITaskbarList3::SetOverlayIcon` 允许任何进程给任何窗口的
+任务栏按钮贴叠加图标，所以插件自带一个 `lib/taskbar-badge.ps1`，找到 `DeepSeek Harness` 的窗口
+句柄后自己画一个 32×32 的圆点数字贴上去。计数器存在 `%TEMP%\dsh-notify-badge.txt`。
+
+不喜欢可以关掉：
+
+```yaml
+config:
+  taskbarBadge: false
+```
+
 ## 配置
 
 默认值写死在 `lib/index.js` 的 `DEFAULTS` 里。要改行为，不用动代码，
@@ -113,6 +135,7 @@ explorer 即可。
         minSeconds: 0        # 每一轮结束都提醒
         sound: chime         # default | chime | none
         title: DSH
+        taskbarBadge: true   # 任务栏未读数字
         notifyCompleted: true
         notifyFailure: true
         notifyTruncated: true
@@ -242,6 +265,9 @@ Notes for anyone reading the code:
   (a registry-only AUMID is accepted by the API but never shown).
 - The notifier child process must **not** be spawned with `detached: true`;
   on Windows it is killed within ~60ms and nothing happens.
+- The taskbar badge is an `ITaskbarList3` overlay icon: `lib/taskbar-badge.ps1`
+  borrows the running app's window handle and paints a numbered dot itself, so
+  DSH needs no code change. Set `taskbarBadge: false` to disable it.
 - Everything is defensive: a notification can never fail a turn or the host boot.
 
 MIT licensed. The bundled `assets/chime.wav` is synthesised for this project; if

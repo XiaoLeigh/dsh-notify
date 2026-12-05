@@ -12,7 +12,8 @@ param(
   [string]$IconPath = '',       # legacy alias for -AppExe
   [string]$AppExe = '',         # shorcut target (the DeepSeek Harness executable)
   [string]$Icon = '',           # explicit .ico; empty means "follow the theme"
-  [string]$Wav = ''
+  [string]$Wav = '',
+  [switch]$Badge                # also bump the numbered taskbar badge
 )
 
 $ErrorActionPreference = 'SilentlyContinue'
@@ -146,6 +147,15 @@ try {
     try { Add-Content -LiteralPath $t -Value $line -Encoding UTF8 } catch { }
   }
 } catch { }
+
+# Numbered badge on the app's taskbar button: Windows keeps it until someone
+# clears it, so it survives the toast and tells you how much you missed.
+if ($Badge) {
+  try {
+    $badgeScript = Join-Path $Here 'taskbar-badge.ps1'
+    if (Test-Path -LiteralPath $badgeScript) { & $badgeScript -Action bump }
+  } catch { }
+}
 
 if (-not $shown) {
   # Fallback: tray balloon + system sound (works even where toasts are blocked).

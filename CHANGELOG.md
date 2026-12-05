@@ -1,5 +1,16 @@
 # 变更记录
 
+## 0.2.0
+
+**任务栏未读徽标**：DSH 在任务栏上的按钮会多出一个红色数字，告诉你离开期间攒了几条通知。
+
+- 每条 toast +1，超过 9 显示 `9+`；开始新一轮对话或点通知本身即清零。
+- 窗口在前台时不计数（你正看着屏幕，没什么可"未读"的）。
+- 实现没有改动 DSH：`lib/taskbar-badge.ps1` 用 `ITaskbarList3::SetOverlayIcon` 给
+  `DeepSeek Harness` 的窗口句柄贴一个自绘的 32×32 叠加图标，计数存在
+  `%TEMP%\dsh-notify-badge.txt`。
+- 新增配置项 `taskbarBadge: true`（设为 `false` 可关闭），README 补了对应小节和示意图。
+
 ## 0.1.1
 
 DeepSeek Harness 的 Windows 原生通知：需要你批准、模型提问、任务完成（≥20s）、失败 /

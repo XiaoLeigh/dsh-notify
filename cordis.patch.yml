@@ -11,6 +11,7 @@
 #     notifyAborted: true   # also announce turns you stopped yourself
 #     sound: none           # no sound, notification only
 #     icon: white           # auto (follow system theme) | white | black | <path to .ico>
+#     taskbarBadge: true    # numbered unread badge on the taskbar button (on by default)
 - insert:
     - id: dsh-notify
       name: dsh-notify

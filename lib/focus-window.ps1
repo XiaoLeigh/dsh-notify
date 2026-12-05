@@ -20,3 +20,7 @@ $handle = $target.MainWindowHandle
 [void][DshNotify.Window]::ShowWindow($handle, 9)   # SW_RESTORE
 [void][DshNotify.Window]::BringWindowToTop($handle)
 [void][DshNotify.Window]::SetForegroundWindow($handle)
+
+# The user came back through the toast itself: drop the unread badge.
+$badgeScript = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) 'taskbar-badge.ps1'
+if (Test-Path -LiteralPath $badgeScript) { & $badgeScript -Action clear }
