@@ -29,6 +29,9 @@
   额外放一份 `assets/codex-notification.wav`（Codex 原声），会优先用它 —— 那个文件已被
   `.gitignore` 排除，**不在 MIT 授权范围内**，不会随仓库或分发包发布。两者都没有时回退系统提示音。
 - 点击 toast 会激活 `dshnotify://focus`，由 `lib/focus-window.ps1` 把 DSH 窗口还原并置前。
+  协议入口注册的是 `wscript.exe` + `lib/focus-window.vbs` 而不是 `powershell.exe`：
+  后者是控制台程序，点一次通知就会闪一个黑色终端窗口；`wscript` 是 GUI 宿主，
+  再以隐藏方式拉起 PowerShell，所以点击时**不会弹任何终端窗口**。
 - toast 通道不可用时（例如在低完整性沙箱里跑）回退到托盘气泡 + 系统提示音。
 
 > 注意：在 DSH 的**沙箱内**（完整性级别 Low）调 WinRT toast 会抛

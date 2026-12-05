@@ -1,5 +1,18 @@
 # 变更记录
 
+## 0.2.1
+
+**点击通知不再闪终端窗口**。`dshnotify://` 协议入口原来直接指向 `powershell.exe`，
+而它是控制台子系统程序 —— 即便加了 `-WindowStyle Hidden`，Explorer 启动时仍会先创建
+一个控制台窗口，于是每次点 toast 都会闪一下黑框。
+
+现在入口改成 `wscript.exe "…\focus-window.vbs" "%1"`：wscript 是 GUI 宿主，本身不创建
+控制台，再由它以 `SW_HIDE` 拉起 `focus-window.ps1`，全程无窗口出现。如果系统上找不到
+`wscript.exe` 或 `.vbs`，仍回退到原来的隐藏 PowerShell 方式。
+
+协议注册在每次发通知时自动刷新（`Ensure-Protocol`），已安装的旧版本会在下一次通知后
+自动切到新入口，不必重装。
+
 ## 0.2.0
 
 **任务栏未读徽标**：DSH 在任务栏上的按钮会多出一个红色数字，告诉你离开期间攒了几条通知。

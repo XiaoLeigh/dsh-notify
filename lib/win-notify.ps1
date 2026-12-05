@@ -86,6 +86,9 @@ function Ensure-AppId() {
 
 function Ensure-Protocol() {
   # Clicking the toast activates this URI, which restores the DSH window.
+  # The handler must NOT be powershell.exe directly: Explorer would launch a
+  # console-subsystem process, so a terminal window flashes on every click.
+  # wscript.exe is a GUI host and starts the same PowerShell hidden instead.
   $focus = Join-Path $Here 'focus-window.ps1'
   if (-not (Test-Path -LiteralPath $focus)) { return }
   $base = "HKCU:\Software\Classes\$Proto"
@@ -94,8 +97,17 @@ function Ensure-Protocol() {
   Set-ItemProperty -Path $base -Name 'URL Protocol' -Value ''
   $cmdKey = "$base\shell\open\command"
   if (-not (Test-Path $cmdKey)) { New-Item -Path $cmdKey -Force | Out-Null }
+
+  $vbs = Join-Path $Here 'focus-window.vbs'
+  $wscript = Join-Path $env:SystemRoot 'System32\wscript.exe'
   $ps = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
-  $cmd = '"{0}" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{1}" "%1"' -f $ps, $focus
+
+  if ((Test-Path -LiteralPath $vbs) -and (Test-Path -LiteralPath $wscript)) {
+    $cmd = '"{0}" //nologo "{1}" "%1"' -f $wscript, $vbs
+  } else {
+    # Fallback: still hidden, but a console window may flash briefly.
+    $cmd = '"{0}" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "{1}" "%1"' -f $ps, $focus
+  }
   Set-ItemProperty -Path $cmdKey -Name '(default)' -Value $cmd
 }
 
